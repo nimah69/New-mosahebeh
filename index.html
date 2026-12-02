@@ -60,14 +60,14 @@
 <svg class="hero-art" viewBox="0 0 180 120" aria-hidden="true"><g fill="none" stroke="#8eece0" stroke-width="2"><rect x="12" y="12" width="56" height="38" rx="6"/><rect x="105" y="12" width="56" height="38" rx="6"/><rect x="58" y="75" width="64" height="32" rx="6"/><path d="M68 31h37M90 50v25M40 50v12h50M133 50v12H90"/></g><circle cx="40" cy="31" r="8" fill="#8eece0"/><circle cx="133" cy="31" r="8" fill="#8eece0"/></svg>
 <div class="eyebrow">LEARN • PRACTICE • TROUBLESHOOT</div>
 <h1>از شناخت شبکه تا طراحی و عیب‌یابی</h1>
-<p>پانزده فصل نخست یک مسیر آموزشی مرحله‌به‌مرحله برای یادگیری شبکه‌های کامپیوتری با تمرکز بر نیازهای سامانه‌های نظارت تصویری. درس‌ها از مفاهیم پایه شروع می‌شوند و با مثال، تمرین، سناریوی میدانی و آزمون همراه‌اند.</p>
+<p>پانزپانزده فصل نخست یک مسیر آموزشی مرحله‌به‌مرحله برای یادگیری شبکه‌های کامپیوتری با تمرکز بر نیازهای سامانه‌های نظارت تصویری. درس‌ها از مفاهیم پایه شروع می‌شوند و با مثال، تمرین، سناریوی میدانی و آزمون همراه‌اند.</p>
 <div class="hero-stats"><span class="stat">۱۵ فصل آموزشی</span><span class="stat">۲۹۱ ساعت محتوای پانزده فصل</span><span class="stat">بدون نیاز به اینترنت</span><span class="stat">مناسب موبایل</span></div>
 </section>
 <div class="content-head"><h2>نمای کلی دوره</h2><span class="tiny muted">نسخه آموزشی اولیه · محتوای فصل‌های ۱ تا ۱۵</span></div>
 <div class="cards">
 <div class="mini-card"><strong>۱۵</strong><span>فصل قابل مطالعه</span></div>
-<div class="mini-card"><strong>۲۵</strong><span>پرسش مصاحبه در بسته مهارتی</span></div>
-<div class="mini-card"><strong>۵</strong><span>تمرین پایانی فصل</span></div>
+<div class="mini-card"><strong>۷۵</strong><span>پرسش مصاحبه</span></div>
+<div class="mini-card"><strong>۱۵</strong><span>تمرین پایانی فصل</span></div>
 </div>
 <div class="panel">
 <h3 style="margin-top:0">مسیر پیشنهادی مطالعه</h3>
@@ -133,7 +133,7 @@ const state={chapter:0,done:JSON.parse(localStorage.getItem("netacademy_done_v1"
 const nav=document.getElementById("chapterNav"),main=document.getElementById("main"),sidebar=document.getElementById("sidebar");
 const fa=n=>String(n).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 function save(){localStorage.setItem("netacademy_done_v1",JSON.stringify(state.done));updateProgress()}
-function updateProgress(){const count=state.done.length;document.getElementById("progressText").textContent=fa(count)+" از ۱۰ فصل";document.getElementById("progressBar").style.width=(count/15*100)+"%"}
+function updateProgress(){const count=state.done.length;document.getElementById("progressText").textContent=fa(count)+" از ۱۵ فصل";document.getElementById("progressBar").style.width=(count/15*100)+"%"}
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 
 const labState={tab:"subnet"};
@@ -203,7 +203,7 @@ function renderTroubleLab(p){
 
 function renderNav(){nav.innerHTML=chapters.map((c,i)=>'<button class="chapter-link '+(state.chapter===i?'active':'')+'" data-i="'+i+'"><span class="chapter-num">'+fa(c.id)+'</span><span>'+c.title+'</span>'+(state.done.includes(c.id)?'<span class="done-dot">✓</span>':'')+'</button>').join("");nav.querySelectorAll("button").forEach(b=>b.onclick=()=>openChapter(+b.dataset.i))}
 function home(){state.chapter=-1;renderNav();main.innerHTML=`
-<section class="hero" id="homeHero"><div class="eyebrow">LEARN • PRACTICE • TROUBLESHOOT</div><h1>از شناخت شبکه تا طراحی و عیب‌یابی</h1><p>ده فصل نخست یک مسیر آموزشی مرحله‌به‌مرحله برای یادگیری شبکه‌های کامپیوتری با تمرکز بر نیازهای سامانه‌های نظارت تصویری. درس‌ها از مفاهیم پایه شروع می‌شوند و با مثال، تمرین، سناریوی میدانی و آزمون همراه‌اند.</p><div class="hero-stats"><span class="stat">۱۰ فصل آموزشی</span><span class="stat">۱۸۸ ساعت محتوای ده فصل</span><span class="stat">بدون نیاز به اینترنت</span><span class="stat">مناسب موبایل</span></div></section>
+<section class="hero" id="homeHero"><div class="eyebrow">LEARN • PRACTICE • TROUBLESHOOT</div><h1>از شناخت شبکه تا طراحی و عیب‌یابی</h1><p>ده فصل نخست یک مسیر آموزشی مرحله‌به‌مرحله برای یادگیری شبکه‌های کامپیوتری با تمرکز بر نیازهای سامانه‌های نظارت تصویری. درس‌ها از مفاهیم پایه شروع می‌شوند و با مثال، تمرین، سناریوی میدانی و آزمون همراه‌اند.</p><div class="hero-stats"><span class="stat">۱۵ فصل آموزشی</span><span class="stat">۲۹۱ ساعت محتوای پانزده فصل</span><span class="stat">بدون نیاز به اینترنت</span><span class="stat">مناسب موبایل</span></div></section>
 <div class="content-head"><h2>نمای کلی دوره</h2><span class="tiny muted">نسخه آموزشی اولیه · محتوای فصل‌های ۱ تا ۵</span></div>
 <div class="cards"><div class="mini-card"><strong>۵</strong><span>فصل قابل مطالعه</span></div><div class="mini-card"><strong>۲۵</strong><span>پرسش مصاحبه در بسته مهارتی</span></div><div class="mini-card"><strong>۵</strong><span>تمرین پایانی فصل</span></div></div>
 <div class="panel"><h3 style="margin-top:0">مسیر پیشنهادی مطالعه</h3><p class="muted" style="font-size:13px">ابتدا مفهوم را بخوان، سپس مثال را با دست حل کن، تمرین را انجام بده و در پایان آزمون را بگذران.</p><div class="diagram"><svg viewBox="0 0 720 110" role="img" aria-label="نمای کلی مسیر ده فصل آموزشی"><g fill="#18334c" stroke="#3b667b" stroke-width="1.5"><rect x="8" y="20" width="125" height="60" rx="10"/><rect x="153" y="20" width="125" height="60" rx="10"/><rect x="298" y="20" width="125" height="60" rx="10"/><rect x="443" y="20" width="125" height="60" rx="10"/><rect x="588" y="20" width="125" height="60" rx="10"/></g><g text-anchor="middle"><text x="70" y="45">۱ · مبانی</text><text x="70" y="64">شبکه</text><text x="215" y="45">۲ · تجهیزات</text><text x="215" y="64">سوئیچینگ</text><text x="360" y="45">۳ · مدل‌ها</text><text x="360" y="64">و پروتکل‌ها</text><text x="505" y="45">۴ · IPv4</text><text x="505" y="64">و VLSM</text><text x="650" y="45">۵ · VLAN</text><text x="650" y="64">و STP</text></g><g stroke="#42d6c5" stroke-width="2" fill="none"><path d="M134 50h17m-5 -5 5 5-5 5M279 50h17m-5 -5 5 5-5 5M424 50h17m-5 -5 5 5-5 5M569 50h17m-5 -5 5 5-5 5"/></g></svg></div></div><div class="footer">پیشرفت مطالعه در همین مرورگر ذخیره می‌شود.</div>`;sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
@@ -239,7 +239,7 @@ const quizzes=[
 function grade(i){let score=0,answered=0;quizzes[i].forEach((q,j)=>{const v=document.querySelector('input[name="q'+i+'_'+j+'"]:checked');const fb=document.getElementById("fb"+i+"_"+j);if(!v){fb.textContent="پاسخی انتخاب نشده است.";fb.className="feedback";return}answered++;if(+v.value===q.c){score++;fb.textContent="درست است. "+q.e;fb.className="feedback correct"}else{fb.textContent="پاسخ درست: "+q.a[q.c]+". "+q.e;fb.className="feedback wrong"}});document.getElementById("quizResult").innerHTML="نتیجه: <b>"+fa(score)+" از "+fa(quizzes[i].length)+"</b> · پاسخ داده‌شده: "+fa(answered)+" · "+(score===quizzes[i].length?"عالی؛ همه پاسخ‌ها درست است.":score>=3?"خوب است؛ پاسخ‌های نادرست را مرور کن.":"درس‌ها و توضیح پاسخ‌ها را دوباره مرور کن.") ;}
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="gradeBtn")grade(state.chapter)});
 document.getElementById("menuBtn").onclick=()=>sidebar.classList.toggle("open");
-document.getElementById("resetProgress").onclick=()=>{if(confirm("پیشرفت ده فصل پاک شود؟")){state.done=[];save();renderNav();toast("پیشرفت پاک شد")}};
+document.getElementById("resetProgress").onclick=()=>{if(confirm("پیشرفت پانزده فصل پاک شود؟")){state.done=[];save();renderNav();toast("پیشرفت پاک شد")}};
 document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderNav();return}const hits=chapters.map((c,i)=>({c,i})).filter(x=>(x.c.title+" "+x.c.summary+" "+x.c.lessons.map(l=>l.title+" "+l.body.replace(/<[^>]+>/g," ")).join(" ")).toLowerCase().includes(q));nav.innerHTML=hits.length?hits.map(x=>'<button class="chapter-link" data-i="'+x.i+'"><span class="chapter-num">'+fa(x.c.id)+'</span><span>'+x.c.title+'</span></button>').join(""):'<p class="tiny muted">نتیجه‌ای پیدا نشد.</p>';nav.querySelectorAll("button").forEach(b=>b.onclick=()=>openChapter(+b.dataset.i))});
 document.getElementById("openLabs").onclick=()=>openLabs();
 renderNav();updateProgress();
