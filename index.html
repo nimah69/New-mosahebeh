@@ -52,6 +52,8 @@
 <nav id="chapterNav"></nav>
 <button class="lab-launch" id="openLabs">⚙ آزمایشگاه تعاملی شبکه</button>
 <button class="lab-launch" id="openProjects">▦ پروژه‌های جامع دوره</button>
+<button class="lab-launch" id="openFinalExam">✓ آزمون نهایی و ارزیابی صلاحیت</button>
+<button class="lab-launch" id="openToolsGuide">⌘ راهنمای ابزارها و آزمایشگاه</button>
 <hr style="border:0;border-top:1px solid var(--line);margin:17px 0">
 <button class="btn" style="width:100%" id="resetProgress">پاک‌کردن پیشرفت ذخیره‌شده</button>
 <p class="tiny muted">پیشرفت و یادداشت‌ها فقط در حافظه مرورگر همین دستگاه ذخیره می‌شوند.</p>
@@ -103,6 +105,60 @@ function renderProjects(){
  let saved={};try{saved=JSON.parse(localStorage.getItem("netacademy_projects_v1")||"{}")}catch(e){}
  main.innerHTML='<section class="chapter-intro"><div class="eyebrow">CAPSTONE PROJECTS · مسیر پروژه‌محور</div><h2>پنج پروژه جامع دوره</h2><p class="muted">این پروژه‌ها آموخته‌های فصل‌ها را به خروجی اجرایی تبدیل می‌کنند. ساعت‌ها برآورد برنامه‌ریزی‌اند؛ در صورت استفاده از شبیه‌ساز یا تمرین رومیزی، محدودیت ابزار را در گزارش بنویس.</p><div class="chips"><span class="chip">۹۱ تا ۱۲۴ ساعت</span><span class="chip">۵ پروژه مرحله‌ای</span><span class="chip">ذخیره پیشرفت روی همین دستگاه</span></div></section>'+projects.map(p=>'<section class="lab-card"><div class="content-head"><h2>پروژه '+fa(p.id)+' · '+p.title+'</h2><span class="tiny muted">'+p.hours+'</span></div><p>'+p.summary+'</p><p class="lab-note"><b>پیش‌نیاز:</b> '+p.pre+'</p><details class="lesson"><summary>خروجی‌های الزامی</summary><ul>'+p.outputs.map(x=>'<li>'+x+'</li>').join("")+'</ul></details><details class="lesson" open><summary>مراحل اجرای پروژه و پیگیری پیشرفت</summary>'+p.steps.map((x,i)=>'<label class="lab-choice"><input type="checkbox" data-project="'+p.id+'" data-step="'+i+'" '+((saved[p.id]||[]).includes(i)?"checked":"")+'> '+fa(i+1)+'. '+x+'</label>').join("")+'</details><div class="lab-note"><b>معیار پذیرش:</b> '+p.accept+'</div></section>').join("")+'<div class="footer">پیشرفت پروژه‌ها مستقل از تکمیل فصل‌ها ذخیره می‌شود و با پاک‌کردن پیشرفت فصل‌ها حذف نخواهد شد.</div>';
  main.querySelectorAll("[data-project]").forEach(el=>el.onchange=()=>{let data={};try{data=JSON.parse(localStorage.getItem("netacademy_projects_v1")||"{}")}catch(e){}const id=el.dataset.project,step=Number(el.dataset.step);data[id]=data[id]||[];data[id]=el.checked?[...new Set([...data[id],step])]:data[id].filter(x=>x!==step);localStorage.setItem("netacademy_projects_v1",JSON.stringify(data));toast("پیشرفت پروژه ذخیره شد")});
+ sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+const examState={questions:[],graded:false};
+function shuffleCopy(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startFinalExam(){
+ const pool=[];chapters.forEach(ch=>{const qs=quizByChapter.get(ch.id)||[];qs.forEach((q,i)=>pool.push({chapter:ch.id,q,index:i}))});
+ examState.questions=shuffleCopy(pool).slice(0,20);examState.graded=false;renderFinalExam();
+}
+function renderFinalExam(){
+ state.chapter=-3;renderNav();
+ const qs=examState.questions;
+ main.innerHTML='<section class="chapter-intro"><div class="eyebrow">FINAL ASSESSMENT · ارزیابی پیشنهادی داخلی</div><h2>آزمون نهایی و سنجش صلاحیت</h2><p class="muted">زمان پیشنهادی کل: حدود ۵ ساعت. این صفحه ابزار ثبت ارزیابی است؛ نمره نهایی عملی و شفاهی باید توسط ارزیاب و بر اساس شواهد واقعی ثبت شود.</p><div class="chips"><span class="chip">۵ بخش ارزیابی</span><span class="chip">۲۰ سؤال نظری تصادفی</span><span class="chip">حداکثر ۱۰۰ امتیاز</span></div></section>'+
+ '<section class="lab-card"><div class="content-head"><h3>بخش ۱ · آزمون نظری</h3><span class="tiny muted">۲۵ امتیاز · ۲۰ سؤال</span></div><p>سؤال‌ها از بانک آزمون فصل‌ها انتخاب می‌شوند. هر بار شروع آزمون، مجموعه‌ای تصادفی ساخته می‌شود. برای نمره‌گذاری، ابتدا همه سؤال‌ها را پاسخ بده.</p>'+
+ (qs.length?qs.map((item,i)=>'<div class="exam-question"><b>'+fa(i+1)+'. '+item.q.q+'</b><div class="exam-options">'+item.q.a.map((a,j)=>'<label class="lab-choice"><input type="radio" name="finalq'+i+'" value="'+j+'"> '+a+'</label>').join("")+'</div></div>').join(""):'<p>برای آغاز آزمون، دکمه شروع را بزن.</p>')+
+ '<div class="lab-actions"><button class="lab-action" id="startFinalExam">شروع / آزمون جدید</button><button class="lab-action" id="gradeFinalTheory" '+(!qs.length?'disabled':'')+'>ثبت پاسخ‌های نظری</button></div><div id="finalTheoryResult" class="lab-note" aria-live="polite"></div></section>'+
+ '<section class="lab-card"><h3>بخش‌های ارزیابی توسط ممتحن</h3><p class="lab-note">امتیازهای زیر پیشنهاد داخلی دوره‌اند؛ ارزیاب باید شواهد قابل بررسی را ثبت کند. خوداظهاری فراگیر به‌تنهایی اثبات مهارت عملی نیست.</p>'+
+ [{id:"calculation",name:"۲. محاسبات",max:20,detail:"Subnetting، پهنای باند، Storage، PoE، UPS، FOV و px/m."},{id:"practical",name:"۳. عملی / شبیه‌سازی",max:25,detail:"طراحی VLAN و ACL، پیکربندی دوربین/NVR، عیب‌یابی و گزارش. شبیه‌سازی را به‌جای کار واقعی معرفی نکن."},{id:"security",name:"۴. امنیت",max:20,detail:"سخت‌سازی، مدیریت هویت، Backup/Restore و پاسخ به رخداد."},{id:"oral",name:"۵. دفاع شفاهی",max:10,detail:"توضیح معماری، فرضیات، ریسک‌ها، انتخاب تجهیزات و محدودیت‌ها."}].map(x=>'<div class="exam-score-row"><label for="score_'+x.id+'"><b>'+x.name+'</b><span class="tiny muted">حداکثر '+fa(x.max)+' امتیاز · '+x.detail+'</span></label><input id="score_'+x.id+'" type="number" min="0" max="'+x.max+'" step="1" value="0" inputmode="numeric"></div><label class="lab-field">شواهد / توضیح ارزیاب<textarea id="evidence_'+x.id+'" rows="2" placeholder="مدرک، خروجی، خطای مشاهده‌شده یا توضیح ارزیاب"></textarea></label>').join("")+
+ '<label class="lab-choice critical"><input type="checkbox" id="criticalFail"> خطای بحرانی مشاهده شد: نقض ایمنی، دسترسی غیرمجاز، افشای رمز یا آزمون‌نکردن ضبط</label><div class="lab-actions"><button class="lab-action" id="calculateFinalScore">محاسبه نتیجه ارزیابی</button></div><div id="finalScoreResult" class="lab-note" aria-live="polite"></div><p class="tiny muted">قاعده پیشنهادی داخلی: حداقل ۷۰ از ۱۰۰، حداقل ۵۰٪ امتیاز هر بخش و نداشتن خطای بحرانی. این حدنصاب رسمی افتا یا مرجع صدور گواهی نیست و باید توسط برگزارکننده تصویب شود.</p></section>'+
+ '<section class="lab-card"><h3>سطوح صلاحیت پیشنهادی</h3><ol><li><b>سطح ۱ · شناخت و کمک‌کاری:</b> شناخت ابزار و اجزا و انجام کار ساده زیر نظارت.</li><li><b>سطح ۲ · نصب تحت نظارت:</b> نصب و راه‌اندازی استاندارد با چک‌لیست.</li><li><b>سطح ۳ · تکنسین مستقل:</b> طراحی محدود، عیب‌یابی، آزمون پذیرش و مستندسازی.</li><li><b>سطح ۴ · کارشناس فنی:</b> طراحی چندبخشی، محاسبات ظرفیت، امنیت و دفاع فنی.</li></ol></section>';
+ document.getElementById("startFinalExam").onclick=startFinalExam;
+ if(qs.length)document.getElementById("gradeFinalTheory").onclick=()=>{
+  let correct=0,answered=0;qs.forEach((x,i)=>{const a=main.querySelector('input[name="finalq'+i+'"]:checked');if(a){answered++;if(+a.value===x.q.c)correct++}});
+  const points=correct/20*25;examState.graded=true;document.getElementById("finalTheoryResult").innerHTML='پاسخ درست: <b>'+fa(correct)+' از ۲۰</b> · پاسخ‌داده‌شده: '+fa(answered)+' · امتیاز نظری: <b>'+fa(points.toFixed(2))+' از ۲۵</b>. '+(answered<20?'سؤال‌های بدون پاسخ صفر محسوب می‌شوند.':'پاسخ‌ها ثبت شدند.');
+  document.getElementById("finalTheoryResult").dataset.points=String(points);
+ };
+ document.getElementById("calculateFinalScore").onclick=()=>{
+  const t=document.getElementById("finalTheoryResult").dataset.points;
+  if(t===undefined){toast("ابتدا آزمون نظری را نمره‌گذاری کن.");return}
+  const fields=[["calculation",20],["practical",25],["security",20],["oral",10]];
+  let sum=Number(t),valid=true,sections=[["نظری",Number(t),25]];
+  fields.forEach(([id,max])=>{const el=document.getElementById("score_"+id),v=Number(el.value);if(el.value===""||!Number.isFinite(v)||v<0||v>max){valid=false;el.setCustomValidity("امتیاز باید بین صفر و "+max+" باشد.");el.reportValidity();return}el.setCustomValidity("");sum+=v;sections.push([id==="calculation"?"محاسبات":id==="practical"?"عملی":id==="security"?"امنیت":"شفاهی",v,max])});
+  if(!valid)return;
+  const critical=document.getElementById("criticalFail").checked,minimum=sections.every(x=>x[1]>=x[2]*.5),passed=sum>=70&&minimum&&!critical;
+  document.getElementById("finalScoreResult").innerHTML='<b>امتیاز کل: '+fa(sum.toFixed(2))+' از ۱۰۰</b><ul>'+sections.map(x=>'<li>'+x[0]+': '+fa(x[1].toFixed(2))+' از '+fa(x[2])+'</li>').join("")+'</ul><b>'+(critical?'مردود: خطای بحرانی ثبت شده است.':passed?'قبول بر اساس حدنصاب پیشنهادی داخلی.':'حدنصاب پیشنهادی تأمین نشده است.')+'</b><p>این نتیجه تا زمان بررسی شواهد و تأیید ممتحن، ارزیابی اولیه محسوب می‌شود.</p>';
+  localStorage.setItem("netacademy_final_exam_v1",JSON.stringify({date:new Date().toISOString(),score:sum,critical,passed,sections,evidence:fields.map(([id])=>[id,document.getElementById("evidence_"+id).value])}));
+ };
+ sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
+}
+const toolGuide=[
+{name:"Cisco Packet Tracer",use:"تمرین مفاهیم پایه شبکه، IP، VLAN و Routing.",limit:"جایگزین کامل تجهیزات واقعی نیست؛ رفتار و قابلیت‌ها به نسخه و مدل‌های شبیه‌سازی‌شده محدود است.",device:"برای طراحی و تمرین اولیه؛ معمولاً رایانه مناسب‌تر است."},
+{name:"GNS3",use:"ساخت توپولوژی و اجرای شبکه مجازی برای تمرین سناریوها.",limit:"برخی Imageها جداگانه مجوز می‌خواهند و اجرای آن منابع رایانه‌ای می‌طلبد.",device:"رایانه؛ پیش از استفاده، سازگاری Image و مجوز را بررسی کن."},
+{name:"Wireshark",use:"Capture و تحلیل بسته‌ها و پروتکل‌ها؛ بررسی DNS، DHCP، ARP، TCP و جریان‌ها.",limit:"Capture کامل ممکن است به رایانه، مجوز دسترسی شبکه و نقطه مناسب شنود نیاز داشته باشد.",device:"رایانه؛ روی شبکه مجاز و با رعایت حریم خصوصی."},
+{name:"VMS سازنده",use:"افزودن دوربین، ضبط، Playback، مدیریت کاربر و Export.",limit:"قابلیت رایگان، تعداد کانال و سازگاری به محصول و مجوز آن وابسته است.",device:"رایانه یا سرور سازگار؛ مستندات و دیتاشیت نسخه انتخابی را بخوان."},
+{name:"دوربین و سوئیچ PoE واقعی",use:"تمرین کابل‌کشی، لینک، مذاکره PoE، نصب، تصویر و آزمون میدانی.",limit:"نیازمند تجهیزات، منبع تغذیه مناسب، رعایت ایمنی و محیط کنترل‌شده است.",device:"سخت‌افزار واقعی؛ قبل از اتصال، استاندارد PoE و توان را تطبیق بده."},
+{name:"Frigate / ZoneMinder",use:"تمرین VMS و تحلیل ویدئو در محیط Linux.",limit:"به میزبان سازگار Linux/Docker نیاز دارد؛ اجرای WSL/VM و کارایی آن باید جداگانه بررسی شود. اجرای کامل روی گوشی اندرویدی را فرض نکن.",device:"رایانه/سرور سازگار؛ برای اندروید از ویدئوی ضبط‌شده، Capture آماده و تمرین رومیزی استفاده کن."}
+];
+function renderToolsGuide(){
+ state.chapter=-4;renderNav();
+ main.innerHTML='<section class="chapter-intro"><div class="eyebrow">TOOLS & LAB ENVIRONMENTS</div><h2>راهنمای ابزارها و محیط آزمایشگاهی</h2><p class="muted">ابزار را بر اساس هدف تمرین انتخاب کن. نرم‌افزار شبیه‌ساز جایگزین کامل کار با تجهیزات واقعی نیست.</p><div class="chips"><span class="chip">مسیر اندروید</span><span class="chip">مسیر رایانه</span><span class="chip">مسیر سخت‌افزار واقعی</span></div></section>'+
+ '<section class="lab-card"><h3>ابزارها و کاربرد هرکدام</h3>'+toolGuide.map((x,i)=>'<details class="lesson"><summary>'+fa(i+1)+'. '+x.name+'</summary><p><b>کاربرد:</b> '+x.use+'</p><p><b>محدودیت:</b> '+x.limit+'</p><p><b>محیط مناسب:</b> '+x.device+'</p></details>').join("")+'</section>'+
+ '<section class="lab-card"><h3>تقسیم تمرین بر اساس امکانات</h3><h4>با گوشی اندرویدی</h4><ul><li>مطالعه درس‌ها، محاسبات و مشاهده دیتاشیت.</li><li>طراحی اولیه، مرور پرسش‌ها و ثبت مستندات.</li><li>تحلیل Capture آماده، ویدئو و تصاویر صفحه؛ این موارد را آزمایشگاه واقعی معرفی نکن.</li></ul><h4>با رایانه</h4><ul><li>Packet Tracer یا GNS3 برای توپولوژی و سناریوهای شبکه.</li><li>Wireshark برای تحلیل ترافیک مجاز.</li><li>VMS و ابزارهای مدیریت/تحلیل ویدئو متناسب با سیستم و مجوز.</li></ul><h4>با سخت‌افزار واقعی</h4><ul><li>کابل‌کشی، PoE، نصب دوربین و تنظیم NVR.</li><li>آزمون تصویر زنده، ضبط، بازپخش، Export و برق.</li></ul></section>'+
+ '<section class="lab-card"><h3>قواعد ایمنی و صداقت آزمایشگاه</h3><ul><li>فقط روی شبکه و تجهیزاتی آزمایش کن که مجوز دسترسی به آن‌ها را داری.</li><li>قبل از اتصال PoE، استاندارد، توان و سازگاری تجهیز را بررسی کن.</li><li>تغییر تنظیمات شبکه عملیاتی را بدون مجوز و برنامه بازگشت انجام نده.</li><li>خروجی شبیه‌سازی، تحلیل نمونه و آزمون واقعی را جداگانه نام‌گذاری کن.</li><li>برای تمرین برق شهر، UPS و ارت، دستورالعمل ایمنی و صلاحیت فردی را رعایت کن.</li></ul></section>';
  sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -223,6 +279,8 @@ document.getElementById("resetProgress").onclick=()=>{if(confirm("پیشرفت �
 document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();if(!q){renderNav();return}const hits=chapters.map((c,i)=>({c,i})).filter(x=>(x.c.title+" "+x.c.summary+" "+x.c.lessons.map(l=>l.title+" "+l.body.replace(/<[^>]+>/g," ")).join(" ")).toLowerCase().includes(q));nav.innerHTML=hits.length?hits.map(x=>'<button class="chapter-link" data-i="'+x.i+'"><span class="chapter-num">'+fa(x.i+1)+'</span><span>'+x.c.title+'</span></button>').join(""):'<p class="tiny muted">نتیجه‌ای پیدا نشد.</p>';nav.querySelectorAll("button").forEach(b=>b.onclick=()=>openChapter(+b.dataset.i))});
 document.getElementById("openLabs").onclick=()=>openLabs();
 document.getElementById("openProjects").onclick=()=>renderProjects();
+document.getElementById("openFinalExam").onclick=()=>{examState.questions=[];startFinalExam()};
+document.getElementById("openToolsGuide").onclick=()=>renderToolsGuide();
 renderNav();updateProgress();
 </script>
 </body>
