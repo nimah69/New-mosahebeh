@@ -54,6 +54,7 @@
 <button class="lab-launch" id="openProjects">▦ پروژه‌های جامع دوره</button>
 <button class="lab-launch" id="openFinalExam">✓ آزمون نهایی و ارزیابی صلاحیت</button>
 <button class="lab-launch" id="openToolsGuide">⌘ راهنمای ابزارها و آزمایشگاه</button>
+<button class="lab-launch" id="openQuality">☑ چک‌لیست کنترل کیفیت</button>
 <hr style="border:0;border-top:1px solid var(--line);margin:17px 0">
 <button class="btn" style="width:100%" id="resetProgress">پاک‌کردن پیشرفت ذخیره‌شده</button>
 <p class="tiny muted">پیشرفت و یادداشت‌ها فقط در حافظه مرورگر همین دستگاه ذخیره می‌شوند.</p>
@@ -160,6 +161,32 @@ function renderToolsGuide(){
  '<section class="lab-card"><h3>تقسیم تمرین بر اساس امکانات</h3><h4>با گوشی اندرویدی</h4><ul><li>مطالعه درس‌ها، محاسبات و مشاهده دیتاشیت.</li><li>طراحی اولیه، مرور پرسش‌ها و ثبت مستندات.</li><li>تحلیل Capture آماده، ویدئو و تصاویر صفحه؛ این موارد را آزمایشگاه واقعی معرفی نکن.</li></ul><h4>با رایانه</h4><ul><li>Packet Tracer یا GNS3 برای توپولوژی و سناریوهای شبکه.</li><li>Wireshark برای تحلیل ترافیک مجاز.</li><li>VMS و ابزارهای مدیریت/تحلیل ویدئو متناسب با سیستم و مجوز.</li></ul><h4>با سخت‌افزار واقعی</h4><ul><li>کابل‌کشی، PoE، نصب دوربین و تنظیم NVR.</li><li>آزمون تصویر زنده، ضبط، بازپخش، Export و برق.</li></ul></section>'+
  '<section class="lab-card"><h3>قواعد ایمنی و صداقت آزمایشگاه</h3><ul><li>فقط روی شبکه و تجهیزاتی آزمایش کن که مجوز دسترسی به آن‌ها را داری.</li><li>قبل از اتصال PoE، استاندارد، توان و سازگاری تجهیز را بررسی کن.</li><li>تغییر تنظیمات شبکه عملیاتی را بدون مجوز و برنامه بازگشت انجام نده.</li><li>خروجی شبیه‌سازی، تحلیل نمونه و آزمون واقعی را جداگانه نام‌گذاری کن.</li><li>برای تمرین برق شهر، UPS و ارت، دستورالعمل ایمنی و صلاحیت فردی را رعایت کن.</li></ul></section>';
  sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+const qualityRules=[
+"هیچ مقدار وابسته به مدل را به‌عنوان مقدار ثابت همه تجهیزات ننویس.",
+"مصرف پایه سوئیچ را از دیتاشیت مدل انتخابی استخراج کن؛ مصرف ثابت عمومی برای همه سوئیچ‌ها فرض نکن.",
+"ظرفیت UPS را فقط با VA تعیین نکن؛ W، Wh و منحنی زمان پشتیبانی سازنده را بررسی کن.",
+"DORI و OODPCVS را برای ارزیابی تراکم تصویر به‌کار ببر؛ نتیجه واقعی به شرایط صحنه وابسته است.",
+"سطح قطعی قابلیت خواندن پلاک را بدون شواهد و معیار معتبر اعلام نکن؛ موارد نامطمئن را «نیازمند بررسی» بنویس.",
+"Hash را معیار بررسی یکپارچگی فایل بدان؛ Hash به‌تنهایی اصالت محتوا یا زنجیره نگهداری شواهد را ثابت نمی‌کند.",
+"VLAN را به‌تنهایی کنترل امنیتی کامل تلقی نکن؛ ACL/Firewall و کنترل هویت را متناسب با معماری بررسی کن.",
+"RAID را جایگزین Backup معرفی نکن؛ نسخه پشتیبان و آزمون بازیابی مستقل لازم است.",
+"ONVIF بودن دو دستگاه را تضمین سازگاری همه قابلیت‌ها ندان؛ پروفایل، نسخه و قابلیت موردنیاز را بررسی کن.",
+"تمرین بدون سخت‌افزار را صادقانه با عنوان شبیه‌سازی، تحلیل نمونه یا تمرین رومیزی مشخص کن؛ آن را آزمایشگاه واقعی ننام.",
+"استانداردها را با شماره و نسخه دقیق ذکر کن؛ در موارد مبهم برچسب «نیازمند بررسی» درج کن.",
+"در هر مثال، فرضیات، واحدها و مسیر محاسبه را نمایش بده."
+];
+function renderQuality(){
+ state.chapter=-5;renderNav();
+ let saved=[];try{saved=JSON.parse(localStorage.getItem("netacademy_quality_v1")||"[]")}catch(e){}
+ main.innerHTML='<section class="chapter-intro"><div class="eyebrow">QUALITY ASSURANCE · بازبینی پیش از تحویل</div><h2>چک‌لیست کنترل کیفیت فنی و آموزشی</h2><p class="muted">این موارد پیش از تأیید طراحی، گزارش، محاسبات یا تحویل پروژه بررسی شوند. علامت‌زدن هر مورد فقط ثبت بازبینی است و جای مدرک یا آزمون واقعی را نمی‌گیرد.</p><div class="chips"><span class="chip">۱۲ قاعده کنترلی</span><span class="chip">ذخیره روی همین دستگاه</span></div></section><section class="lab-card"><div class="content-head"><h3>بازبینی قواعد فنی</h3><span class="tiny muted" id="qualityProgress"></span></div>'+qualityRules.map((x,i)=>'<label class="lab-choice"><input type="checkbox" data-quality="'+i+'" '+(saved.includes(i)?"checked":"")+'> '+fa(i+1)+'. '+x+'</label>').join("")+'<div class="lab-actions"><button class="lab-action" id="resetQuality">پاک‌کردن علامت‌ها</button></div></section><section class="lab-card"><h3>جمع ساعات دوره طبق نقشه ۳٫۱</h3><ul><li>۲۱ فصل آموزشی: <b>۳۹۵ ساعت</b></li><li>پنج پروژه جامع: <b>۹۱ تا ۱۲۴ ساعت</b></li><li>آزمون نهایی: <b>حدود ۵ ساعت</b></li></ul><p class="lab-note"><b>جمع کل: ۴۹۱ تا ۵۲۴ ساعت.</b> ساعات پروژه‌ها و آزمون جدا از ساعات فصل‌ها محاسبه می‌شوند.</p></section>';
+ const boxes=main.querySelectorAll("[data-quality]");
+ const update=()=>{const done=main.querySelectorAll("[data-quality]:checked").length;document.getElementById("qualityProgress").textContent=fa(done)+" از ۱۲ مورد بررسی شده است"};
+ boxes.forEach(el=>el.onchange=()=>{const id=Number(el.dataset.quality);saved=el.checked?[...new Set([...saved,id])]:saved.filter(x=>x!==id);localStorage.setItem("netacademy_quality_v1",JSON.stringify(saved));update()});
+ document.getElementById("resetQuality").onclick=()=>{saved=[];localStorage.setItem("netacademy_quality_v1","[]");boxes.forEach(el=>el.checked=false);update()};
+ update();sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
 }
 
 const labState={tab:"subnet"};
@@ -281,6 +308,7 @@ document.getElementById("openLabs").onclick=()=>openLabs();
 document.getElementById("openProjects").onclick=()=>renderProjects();
 document.getElementById("openFinalExam").onclick=()=>{examState.questions=[];startFinalExam()};
 document.getElementById("openToolsGuide").onclick=()=>renderToolsGuide();
+document.getElementById("openQuality").onclick=()=>renderQuality();
 renderNav();updateProgress();
 </script>
 </body>
