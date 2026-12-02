@@ -120,42 +120,117 @@ function renderProjects(){
 }
 
 
-const examState={questions:[],graded:false};
+
+const examState={network:[],cctv:[]};
 function shuffleCopy(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickQuestions(ids,count){let pool=[];ids.forEach(id=>(quizByChapter.get(id)||[]).forEach(q=>pool.push({chapter:id,q})));return shuffleCopy(pool).slice(0,count)}
 function startFinalExam(){
- const pool=[];chapters.forEach(ch=>{const qs=quizByChapter.get(ch.id)||[];qs.forEach((q,i)=>pool.push({chapter:ch.id,q,index:i}))});
- examState.questions=shuffleCopy(pool).slice(0,20);examState.graded=false;renderFinalExam();
+ examState.network=pickQuestions([1,2,3,4,5,6,7,12,13,15,21],10);
+ examState.cctv=pickQuestions([8,9,10,11,14,16,17,19],10);renderFinalExam();
+}
+function renderQuestionGroup(items,prefix){
+ return items.map((item,i)=>'<div class="exam-question"><b>'+fa(i+1)+'. '+item.q.q+'</b><div class="exam-options">'+item.q.a.map((v,j)=>'<label class="lab-choice"><input type="radio" name="'+prefix+i+'" value="'+j+'"> '+v+'</label>').join("")+'</div></div>').join("");
 }
 function renderFinalExam(){
  state.chapter=-3;renderNav();
- const qs=examState.questions;
- main.innerHTML='<section class="chapter-intro"><div class="eyebrow">FINAL ASSESSMENT · ارزیابی پیشنهادی داخلی</div><h2>آزمون نهایی و سنجش صلاحیت</h2><p class="muted">زمان پیشنهادی کل: حدود ۵ ساعت. این صفحه ابزار ثبت ارزیابی است؛ نمره نهایی عملی و شفاهی باید توسط ارزیاب و بر اساس شواهد واقعی ثبت شود.</p><div class="chips"><span class="chip">۵ بخش ارزیابی</span><span class="chip">۲۰ سؤال نظری تصادفی</span><span class="chip">حداکثر ۱۰۰ امتیاز</span></div></section>'+
- '<section class="lab-card"><div class="content-head"><h3>بخش ۱ · آزمون نظری</h3><span class="tiny muted">۲۵ امتیاز · ۲۰ سؤال</span></div><p>سؤال‌ها از بانک آزمون فصل‌ها انتخاب می‌شوند. هر بار شروع آزمون، مجموعه‌ای تصادفی ساخته می‌شود. برای نمره‌گذاری، ابتدا همه سؤال‌ها را پاسخ بده.</p>'+
- (qs.length?qs.map((item,i)=>'<div class="exam-question"><b>'+fa(i+1)+'. '+item.q.q+'</b><div class="exam-options">'+item.q.a.map((a,j)=>'<label class="lab-choice"><input type="radio" name="finalq'+i+'" value="'+j+'"> '+a+'</label>').join("")+'</div></div>').join(""):'<p>برای آغاز آزمون، دکمه شروع را بزن.</p>')+
- '<div class="lab-actions"><button class="lab-action" id="startFinalExam">شروع / آزمون جدید</button><button class="lab-action" id="gradeFinalTheory" '+(!qs.length?'disabled':'')+'>ثبت پاسخ‌های نظری</button></div><div id="finalTheoryResult" class="lab-note" aria-live="polite"></div></section>'+
- '<section class="lab-card"><h3>بخش‌های ارزیابی توسط ممتحن</h3><p class="lab-note">امتیازهای زیر پیشنهاد داخلی دوره‌اند؛ ارزیاب باید شواهد قابل بررسی را ثبت کند. خوداظهاری فراگیر به‌تنهایی اثبات مهارت عملی نیست.</p>'+
- [{id:"calculation",name:"۲. محاسبات",max:20,detail:"Subnetting، پهنای باند، Storage، PoE، UPS، FOV و px/m."},{id:"practical",name:"۳. عملی / شبیه‌سازی",max:25,detail:"طراحی VLAN و ACL، پیکربندی دوربین/NVR، عیب‌یابی و گزارش. شبیه‌سازی را به‌جای کار واقعی معرفی نکن."},{id:"security",name:"۴. امنیت",max:20,detail:"سخت‌سازی، مدیریت هویت، Backup/Restore و پاسخ به رخداد."},{id:"oral",name:"۵. دفاع شفاهی",max:10,detail:"توضیح معماری، فرضیات، ریسک‌ها، انتخاب تجهیزات و محدودیت‌ها."}].map(x=>'<div class="exam-score-row"><label for="score_'+x.id+'"><b>'+x.name+'</b><span class="tiny muted">حداکثر '+fa(x.max)+' امتیاز · '+x.detail+'</span></label><input id="score_'+x.id+'" type="number" min="0" max="'+x.max+'" step="1" value="0" inputmode="numeric"></div><label class="lab-field">شواهد / توضیح ارزیاب<textarea id="evidence_'+x.id+'" rows="2" placeholder="مدرک، خروجی، خطای مشاهده‌شده یا توضیح ارزیاب"></textarea></label>').join("")+
- '<label class="lab-choice critical"><input type="checkbox" id="criticalFail"> خطای بحرانی مشاهده شد: نقض ایمنی، دسترسی غیرمجاز، افشای رمز یا آزمون‌نکردن ضبط</label><div class="lab-actions"><button class="lab-action" id="calculateFinalScore">محاسبه نتیجه ارزیابی</button></div><div id="finalScoreResult" class="lab-note" aria-live="polite"></div><p class="tiny muted">قاعده پیشنهادی داخلی: حداقل ۷۰ از ۱۰۰، حداقل ۵۰٪ امتیاز هر بخش و نداشتن خطای بحرانی. این حدنصاب رسمی افتا یا مرجع صدور گواهی نیست و باید توسط برگزارکننده تصویب شود.</p></section>'+
- '<section class="lab-card"><h3>سطوح صلاحیت پیشنهادی</h3><ol><li><b>سطح ۱ · شناخت و کمک‌کاری:</b> شناخت ابزار و اجزا و انجام کار ساده زیر نظارت.</li><li><b>سطح ۲ · نصب تحت نظارت:</b> نصب و راه‌اندازی استاندارد با چک‌لیست.</li><li><b>سطح ۳ · تکنسین مستقل:</b> طراحی محدود، عیب‌یابی، آزمون پذیرش و مستندسازی.</li><li><b>سطح ۴ · کارشناس فنی:</b> طراحی چندبخشی، محاسبات ظرفیت، امنیت و دفاع فنی.</li></ol></section>';
+ const nq=examState.network,cq=examState.cctv;
+ const groups=[{id:"calc",name:"محاسبات IP، Bandwidth، Storage، PoE و UPS",max:20,detail:"Subnetting، ظرفیت ضبط، بودجه PoE، توان/انرژی و FOV/px/m."},{id:"design",name:"طراحی و مستندسازی پروژه",max:15,detail:"Site Survey، Topology، IP/VLAN Plan، Camera Schedule، BOQ، FAT/SAT و As-Built."},{id:"practical",name:"آزمایش عملی/شبیه‌سازی و عیب‌یابی",max:20,detail:"VLAN/ACL، تنظیم دوربین/NVR، تحلیل Capture، عیب‌یابی و گزارش."},{id:"security",name:"سخت‌سازی، هویت و پاسخ‌گویی به رخداد",max:10,detail:"Least Privilege، MFA، Backup/Restore، ثبت رخداد و مهار."},{id:"oral",name:"دفاع شفاهی و تحلیل سناریو",max:5,detail:"دفاع از فرضیات، ریسک‌ها، محدودیت‌ها و Trade-off."}];
+ main.innerHTML='<section class="chapter-intro"><div class="eyebrow">FINAL ASSESSMENT · ارزیابی داخلی پیشنهادی</div><h2>آزمون نهایی و سنجش صلاحیت</h2><p class="muted">زمان پیشنهادی کل: حدود ۵ ساعت، جدا از ساعات فصل‌ها و پروژه‌ها. آزمون نظری خودکار است؛ سایر بخش‌ها باید توسط ممتحن با شواهد قابل بررسی نمره‌گذاری شوند.</p><div class="chips"><span class="chip">۷ مؤلفه ارزیابی</span><span class="chip">۲۰ سؤال نظری</span><span class="chip">۱۰۰ امتیاز</span></div></section>'+
+ '<section class="lab-card"><div class="content-head"><h3>۱. دانش نظری شبکه، پروتکل و امنیت</h3><span class="tiny muted">۱۵ امتیاز · ۱۰ سؤال</span></div>'+renderQuestionGroup(nq,"finalnet")+'</section>'+
+ '<section class="lab-card"><div class="content-head"><h3>۲. CCTV، تصویر، طراحی و استانداردها</h3><span class="tiny muted">۱۵ امتیاز · ۱۰ سؤال</span></div>'+renderQuestionGroup(cq,"finalcctv")+'<div class="lab-actions"><button class="lab-action" id="startFinalExam">شروع / آزمون جدید</button><button class="lab-action" id="gradeFinalTheory">ثبت پاسخ‌های نظری</button></div><div id="finalTheoryResult" class="lab-note" aria-live="polite"></div></section>'+
+ '<section class="lab-card"><h3>نمره‌گذاری توسط ممتحن</h3><p class="lab-note">امتیاز هر مؤلفه را فقط بر اساس خروجی، مشاهده مستقیم یا مدرک قابل بازبینی ثبت کن. شبیه‌سازی را به‌جای کار واقعی معرفی نکن.</p>'+
+ groups.map(x=>'<div class="exam-score-row"><label for="score_'+x.id+'"><b>'+x.name+'</b><span class="tiny muted">حداکثر '+fa(x.max)+' امتیاز · '+x.detail+'</span></label><input id="score_'+x.id+'" type="number" min="0" max="'+x.max+'" step="1" value="0" inputmode="numeric"></div><label class="lab-field">شواهد / توضیح ممتحن<textarea id="evidence_'+x.id+'" rows="2" placeholder="خروجی، مدرک، آزمون یا خطای مشاهده‌شده"></textarea></label>').join("")+
+ '<label class="lab-choice critical"><input type="checkbox" id="criticalFail"> خطای بحرانی ایمنی یا امنیتی مشاهده شد</label><div class="lab-actions"><button class="lab-action" id="calculateFinalScore">محاسبه نتیجه ارزیابی</button></div><div id="finalScoreResult" class="lab-note" aria-live="polite"></div><p class="tiny muted">حدنصاب پیشنهادی داخلی: کل حداقل ۷۰ از ۱۰۰؛ عملی حداقل ۶۰٪ همان بخش (۱۲ از ۲۰)؛ امنیتی حداقل ۶۰٪ همان بخش (۶ از ۱۰). خطای بحرانی، قبولی را تا ارزیابی مجدد متوقف می‌کند. این معیار رسمی افتا نیست.</p></section>'+
+ '<section class="lab-card"><h3>سطوح صلاحیت پیشنهادی</h3><ol><li><b>سطح ۱، شناخت و کمک‌کاری:</b> شناخت ابزار و اجزا و انجام کار ساده زیر نظارت.</li><li><b>سطح ۲، نصب تحت نظارت:</b> نصب و راه‌اندازی استاندارد با چک‌لیست.</li><li><b>سطح ۳، تکنسین مستقل:</b> طراحی محدود، عیب‌یابی، آزمون پذیرش و مستندسازی؛ همه چک‌لیست‌های ایمنی، نصب، ضبط، Playback و تحویل باید قبول شوند.</li><li><b>سطح ۴، کارشناس فنی:</b> طراحی چندبخشی، محاسبات ظرفیت، امنیت و دفاع از فرضیات، محاسبات و Trade-off.</li></ol></section>'+
+ '<section class="lab-card"><h3>بانک ۳۰ سناریوی آزمون نهایی</h3><p>برای هر سناریو، نشانه‌ها، فرضیه‌ها، آزمون کم‌خطر، اقدام اصلاحی و روش تأیید نهایی را توضیح بده.</p>'+examScenarios.map((x,i)=>'<details class="lesson"><summary>'+fa(i+1)+'. '+x+'</summary><p class="tiny muted">پاسخ باید مرحله‌ای، مستند و متناسب با مجوز و ایمنی محیط باشد.</p></details>').join("")+'</section>'+
+ '<section class="lab-card"><h3>خطاهای بحرانی که موجب توقف قبولی می‌شوند</h3><p>در صورت وقوع، آموزش اصلاحی و ارزیابی مجدد همان مهارت لازم است؛ نمره کل بالا به‌تنهایی خطای بحرانی را جبران نمی‌کند.</p><details class="lesson"><summary>ایمنی برق و نصب</summary><ul>'+criticalSafety.map(x=>'<li>'+x+'</li>').join("")+'</ul></details><details class="lesson"><summary>امنیت سایبری و حریم خصوصی</summary><ul>'+criticalSecurity.map(x=>'<li>'+x+'</li>').join("")+'</ul></details><details class="lesson"><summary>پروژه و تحویل</summary><ul>'+criticalDelivery.map(x=>'<li>'+x+'</li>').join("")+'</ul></details></section>';
  document.getElementById("startFinalExam").onclick=startFinalExam;
- if(qs.length)document.getElementById("gradeFinalTheory").onclick=()=>{
-  let correct=0,answered=0;qs.forEach((x,i)=>{const a=main.querySelector('input[name="finalq'+i+'"]:checked');if(a){answered++;if(+a.value===x.q.c)correct++}});
-  const points=correct/20*25;examState.graded=true;document.getElementById("finalTheoryResult").innerHTML='پاسخ درست: <b>'+fa(correct)+' از ۲۰</b> · پاسخ‌داده‌شده: '+fa(answered)+' · امتیاز نظری: <b>'+fa(points.toFixed(2))+' از ۲۵</b>. '+(answered<20?'سؤال‌های بدون پاسخ صفر محسوب می‌شوند.':'پاسخ‌ها ثبت شدند.');
+ document.getElementById("gradeFinalTheory").onclick=()=>{
+  const score=(items,prefix)=>{let correct=0;items.forEach((x,i)=>{const el=main.querySelector('input[name="'+prefix+i+'"]:checked');if(el&&+el.value===x.q.c)correct++});return correct/items.length*15};
+  const n=score(nq,"finalnet"),c=score(cq,"finalcctv"),points=n+c;
+  document.getElementById("finalTheoryResult").innerHTML='شبکه و پروتکل: '+fa((n/15*10).toFixed(0))+' از ۱۰ · CCTV و تصویر: '+fa((c/15*10).toFixed(0))+' از ۱۰ · مجموع نظری: <b>'+fa(points.toFixed(2))+' از ۳۰</b>. پاسخ‌های بدون انتخاب صفر محسوب می‌شوند.';
   document.getElementById("finalTheoryResult").dataset.points=String(points);
  };
  document.getElementById("calculateFinalScore").onclick=()=>{
-  const t=document.getElementById("finalTheoryResult").dataset.points;
-  if(t===undefined){toast("ابتدا آزمون نظری را نمره‌گذاری کن.");return}
-  const fields=[["calculation",20],["practical",25],["security",20],["oral",10]];
-  let sum=Number(t),valid=true,sections=[["نظری",Number(t),25]];
-  fields.forEach(([id,max])=>{const el=document.getElementById("score_"+id),v=Number(el.value);if(el.value===""||!Number.isFinite(v)||v<0||v>max){valid=false;el.setCustomValidity("امتیاز باید بین صفر و "+max+" باشد.");el.reportValidity();return}el.setCustomValidity("");sum+=v;sections.push([id==="calculation"?"محاسبات":id==="practical"?"عملی":id==="security"?"امنیت":"شفاهی",v,max])});
+  const theory=document.getElementById("finalTheoryResult").dataset.points;if(theory===undefined){toast("ابتدا آزمون نظری را نمره‌گذاری کن.");return}
+  let sum=Number(theory),valid=true;const scores=[["calc",20],["design",15],["practical",20],["security",10],["oral",5]],rows=[["دانش نظری",Number(theory),30]];
+  scores.forEach(([id,max])=>{const el=document.getElementById("score_"+id),v=Number(el.value);if(el.value===""||!Number.isFinite(v)||v<0||v>max){valid=false;el.setCustomValidity("امتیاز باید بین صفر و "+max+" باشد.");el.reportValidity();return}el.setCustomValidity("");sum+=v;rows.push([id==="calc"?"محاسبات":id==="design"?"طراحی و مستندسازی":id==="practical"?"عملی":id==="security"?"امنیت":"دفاع شفاهی",v,max])});
   if(!valid)return;
-  const critical=document.getElementById("criticalFail").checked,minimum=sections.every(x=>x[1]>=x[2]*.5),passed=sum>=70&&minimum&&!critical;
-  document.getElementById("finalScoreResult").innerHTML='<b>امتیاز کل: '+fa(sum.toFixed(2))+' از ۱۰۰</b><ul>'+sections.map(x=>'<li>'+x[0]+': '+fa(x[1].toFixed(2))+' از '+fa(x[2])+'</li>').join("")+'</ul><b>'+(critical?'مردود: خطای بحرانی ثبت شده است.':passed?'قبول بر اساس حدنصاب پیشنهادی داخلی.':'حدنصاب پیشنهادی تأمین نشده است.')+'</b><p>این نتیجه تا زمان بررسی شواهد و تأیید ممتحن، ارزیابی اولیه محسوب می‌شود.</p>';
-  localStorage.setItem("netacademy_final_exam_v1",JSON.stringify({date:new Date().toISOString(),score:sum,critical,passed,sections,evidence:fields.map(([id])=>[id,document.getElementById("evidence_"+id).value])}));
+  const critical=document.getElementById("criticalFail").checked,practical=Number(document.getElementById("score_practical").value),security=Number(document.getElementById("score_security").value),passed=sum>=70&&practical>=12&&security>=6&&!critical;
+  document.getElementById("finalScoreResult").innerHTML='<b>امتیاز کل: '+fa(sum.toFixed(2))+' از ۱۰۰</b><ul>'+rows.map(x=>'<li>'+x[0]+': '+fa(x[1].toFixed(2))+' از '+fa(x[2])+'</li>').join("")+'</ul><b>'+(critical?'مردود تا ارزیابی مجدد: خطای بحرانی ثبت شده است.':passed?'قبول بر اساس حدنصاب پیشنهادی داخلی.':'حدنصاب کل یا حداقل بخش عملی/امنیتی تأمین نشده است.')+'</b><p>نتیجه اولیه است و باید با شواهد و تأیید ممتحن همراه باشد.</p>';
+  localStorage.setItem("netacademy_final_exam_v1",JSON.stringify({date:new Date().toISOString(),score:sum,critical,passed,rows,evidence:scores.map(([id])=>[id,document.getElementById("evidence_"+id).value])}));
  };
  sidebar.classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
 }
+const examScenarios=[
+"دوربین IP تصویر ندارد؛ Link روشن است ولی Ping ناموفق. برق، VLAN، IP، Mask، Gateway و ACL را بررسی کن.",
+"دوربین Ping می‌شود اما در NVR اضافه نمی‌شود؛ ONVIF، حساب، پورت، TLS/زمان و سازگاری Profile را بررسی کن.",
+"تصویر زنده درست است اما ضبط وجود ندارد؛ Recording Schedule، مجوز، Storage، Stream و وضعیت دیسک را بررسی کن.",
+"هشت دوربین شب‌ها Restart می‌شوند؛ بودجه PoE، توان IR، کابل، افت ولتاژ و رخدادهای سوئیچ را تحلیل کن.",
+"NVR در VLAN سرورهاست و دوربین در VLAN دوربین؛ DHCP Server نیز در VLAN سرورهاست. DHCP Relay و Flowهای ویدئو را طراحی کن.",
+"پس از افزودن Trunk، بخشی از دوربین‌ها قطع می‌شوند؛ Allowed VLAN، Native VLAN، STP و LAG را بررسی کن.",
+"دو لینک Uplink با LACP بالا نمی‌آیند؛ Mode، کلید گروه، سرعت، Duplex، VLAN و وضعیت همسایه را بررسی کن.",
+"ظرفیت ۳۰ روز ضبط برای ۳۲ دوربین برآورد نشده؛ Main/Sub/Audio، VBR، سربار و RAID را محاسبه کن.",
+"یک جریان ویدیویی روی شبکه افت فریم دارد؛ Capture، Retransmission، Congestion، MTU و QoS را تحلیل کن.",
+"دوربین از DHCP آدرس نمی‌گیرد؛ Scope، Relay، VLAN، DHCP Snooping و مسیر برگشت را بررسی کن.",
+"مدیر از بیرون سازمان می‌خواهد به NVR دسترسی داشته باشد؛ VPN، MFA، Jump Host، ACL و ثبت رویداد را طراحی کن.",
+"کارفرما Port Forwarding پورت وب NVR را درخواست می‌کند؛ ریسک و جایگزین امن را توضیح بده.",
+"دوربین قدیمی 802.1X ندارد؛ کنترل جبرانی و محدودسازی شبکه را طراحی کن.",
+"سوئیچ PoE صد واتی چهار دوربین را با تخصیص Class روشن نمی‌کند؛ رزرو ثابت و تخصیص پویا را محاسبه و مقایسه کن.",
+"UPS در بار واقعی فقط ۱۲ دقیقه پشتیبانی می‌کند، درحالی‌که برآورد اولیه ۳۰ دقیقه بوده؛ W/VA، منحنی، عمر باتری، DoD و دما را بررسی کن.",
+"تصویر پلاک در روز مناسب و شب نامناسب است؛ شاتر، نور، زاویه، سرعت، بازتاب و px/m را بررسی کن.",
+"کارفرما Thermal را برای خواندن پلاک می‌خواهد؛ محدودیت فناوری و نیاز به دوربین مرئی مناسب را توضیح بده.",
+"هشدار حرارتی در تابش آفتاب کاذب است؛ Emissivity، پس‌زمینه، زاویه، کالیبراسیون و ناحیه‌بندی را بررسی کن.",
+"NVR زمان اشتباه دارد و شواهد دو سامانه هم‌خوان نیست؛ NTP، Time Zone، DST و زنجیره نگهداری را بررسی کن.",
+"فایل Export شده با Hash ثبت‌شده مطابقت ندارد؛ نسخه اصلی، انتقال، ابزار Hash و زنجیره نگهداری را بررسی کن.",
+"اپراتور به همه دوربین‌ها دسترسی دارد؛ RBAC و Least Privilege را اصلاح کن.",
+"سرور VMS مشکوک به باج‌افزار است؛ شواهد، مهار، جداسازی، بازیابی و اطلاع‌رسانی را مرحله‌بندی کن.",
+"شبکه قدیمی فقط یک VLAN دارد؛ مهاجرت مرحله‌ای و Rollback بدون قطع سرویس طراحی کن.",
+"پروژه چندساختمانی لینک فیبر ناپایدار دارد؛ SFP، توان نوری، کانکتور، خم فیبر و OTDR را بررسی کن.",
+"دوربین آنالوگ PTZ حرکت نمی‌کند؛ A/B، Address، Baud، Protocol و Termination را عیب‌یابی کن.",
+"پروژه با بودجه محدود باید در دو فاز اجرا شود؛ اولویت پوشش، زیرساخت قابل توسعه و معیار پذیرش را ارائه کن.",
+"کارفرما ۹۰ روز نگهداری می‌خواهد ولی ظرفیت دیسک محدود است؛ Bitrate، ضبط رویدادی، تعداد دوربین و هزینه را Trade-off کن.",
+"دو برند ONVIF هستند اما Audio/Metadata کار نمی‌کند؛ Profile، قابلیت اختیاری، Firmware و انطباق واقعی را بررسی کن.",
+"دوربین در برابر نور پنجره چهره را تاریک ثبت می‌کند؛ WDR/BLC/HLC، زاویه و نور مکمل را بررسی کن.",
+"بعد از تعویض سوئیچ، LLDP همسایه‌ها را نشان نمی‌دهد؛ فعال بودن LLDP، پورت، سیاست و تفاوت Vendor را بررسی کن."
+];
+const criticalSafety=[
+"کار روی برق شهر یا UPS باز و مدار باتری بدون صلاحیت، قطع ایمن و رویه مصوب.",
+"اتصال ارت یا Neutral به شکل حدسی و بدون آزمون/طراحی مجاز.",
+"حذف SPD یا حفاظت لازم در محل پرریسک بدون ارزیابی مهندسی.",
+"نصب دوربین/تجهیزات در ارتفاع بدون تجهیزات حفاظت سقوط و مجوز کار.",
+"کار روی دکل، پشت‌بام یا کنار خطوط برق با فاصله ایمنی نامشخص.",
+"استفاده از مولتی‌متر/پراب نامناسب یا اندازه‌گیری خارج از رده ایمنی دستگاه.",
+"اضافه‌بار UPS/PDU یا اتصال باتری با قطبیت اشتباه.",
+"نصب نامطمئن پایه/براکت یا آب‌بندی خطرناک در محیط مرطوب.",
+"اجرای فیوژن/برش فیبر بدون محافظ چشم و کنترل خطر قطعات شیشه‌ای.",
+"عبور کابل شبکه/فیبر/برق برخلاف ضوابط جداسازی و آتش‌بندی محل."
+];
+const criticalSecurity=[
+"باقی‌گذاشتن رمز پیش‌فرض یا حساب مشترک مدیریتی بدون کنترل.",
+"انتشار مستقیم رابط مدیریتی دوربین/NVR/VMS روی اینترنت بدون معماری و مجوز امن.",
+"بازکردن any-any یا حذف ACL/Firewall برای حل سریع بدون کنترل و ثبت.",
+"اتصال دوربین ناشناس/غیرمجاز به شبکه تولید.",
+"غیرفعال‌کردن ثبت رویداد، MFA یا کنترل امنیتی برای سهولت کار.",
+"کپی‌کردن رمز یا فایل پیکربندی محرمانه در پیام‌رسان/فضای عمومی.",
+"استخراج، مشاهده یا انتقال تصویر بدون مجوز و ثبت درخواست.",
+"تغییر/حذف فایل شواهد اصلی یا دستکاری Timestamp بدون ثبت.",
+"استفاده از Firmware یا ابزار غیررسمی/دستکاری‌شده بدون ارزیابی.",
+"باقی‌گذاشتن دسترسی پیمانکار پس از پایان کار.",
+"پاک‌کردن شواهد یا خاموش‌کردن سامانه آلوده پیش از رویه پاسخ رخداد، مگر ضرورت ایمنی/مهار فوری با ثبت دلیل.",
+"فعال‌کردن ضبط صدا یا قابلیت بیومتریک بدون بررسی مجوز و ضرورت."
+];
+const criticalDelivery=[
+"تحویل سامانه بدون آزمون ضبط و Playback.",
+"تحویل رمز پیش‌فرض یا حساب مدیریتی نامشخص.",
+"تحویل بدون Backup پیکربندی و راهنمای بازیابی.",
+"ثبت نکردن IP/VLAN/Camera Schedule و مسیر کابل.",
+"ادعای ظرفیت ۳۰/۹۰ روز بدون محاسبه Bitrate و فضای مفید.",
+"ادعای خواندن پلاک/تشخیص حرارتی بدون معیار و آزمون معتبر.",
+"تغییر شبکه تولید بدون مجوز، طرح Rollback و پنجره تغییر.",
+"استفاده از استاندارد یا گواهی ساختگی/نامرتبط در پیشنهاد فنی."
+];
+
 const toolGuide=[
 {name:"Cisco Packet Tracer",use:"تمرین مفاهیم پایه شبکه، IP، VLAN و Routing.",limit:"جایگزین کامل تجهیزات واقعی نیست؛ رفتار و قابلیت‌ها به نسخه و مدل‌های شبیه‌سازی‌شده محدود است.",device:"برای طراحی و تمرین اولیه؛ معمولاً رایانه مناسب‌تر است."},
 {name:"GNS3",use:"ساخت توپولوژی و اجرای شبکه مجازی برای تمرین سناریوها.",limit:"برخی Imageها جداگانه مجوز می‌خواهند و اجرای آن منابع رایانه‌ای می‌طلبد.",device:"رایانه؛ پیش از استفاده، سازگاری Image و مجوز را بررسی کن."},
